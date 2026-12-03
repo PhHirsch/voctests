@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vokabeltest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --ink:#18233a; --muted:#5b6782; --line:#d9dfea;
+  --accent:#1f4fd1; --accent-ink:#ffffff; --marker:#ffe066; --bad:#b42318; --bad-bg:#fde7e4;
+  --ok:#1d7a46; --ok-bg:#e3f4ea; --warn:#8a5a00; --warn-bg:#fff3cc;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,-apple-system,sans-serif;
+  --f-body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1524; --surface:#18213a; --ink:#e7ecf7; --muted:#9aa6c2; --line:#2b3757;
+  --accent:#7ea2ff; --accent-ink:#0f1524; --marker:#e8c437; --bad:#ff8a7a; --bad-bg:#3d1c1a;
+  --ok:#5fd394; --ok-bg:#163526; --warn:#f2c14e; --warn-bg:#3a2f12; color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#f3f5f9;background:var(--bg);color:#18233a;color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;padding:0 16px}
+/* Abstände mit margin statt gap, damit auch ältere iPads das Layout richtig zeigen */
+.wrap{max-width:640px;margin:0 auto;padding:24px 0 48px}
+.wrap>*+*{margin-top:18px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1{font-family:var(--f-display);font-weight:800;font-size:1.5rem;line-height:1.1;margin:0}
+h2{font-family:var(--f-display);font-weight:600;font-size:1.25rem;margin:0}
+.tag{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.clock{font-family:var(--f-display);font-weight:800;font-size:1.4rem;padding:4px 12px;border-radius:10px;background:var(--surface);border:2px solid var(--line)}
+.clock.low{color:var(--bad);border-color:var(--bad)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card>*+*{margin-top:16px}
+label{font-weight:700;font-size:.95rem;display:block;margin-bottom:6px}
+input{font:inherit;font-size:1.15rem;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;-webkit-appearance:none}
+input:focus,button:focus{outline:3px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px 20px;cursor:pointer;background:var(--accent);color:var(--accent-ink);-webkit-appearance:none}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.link{background:none;border:0;padding:0;color:var(--accent);font-weight:700;text-decoration:underline}
+button:disabled{opacity:.45;cursor:default}
+ul.rules{margin:0;padding-left:20px;color:var(--muted)}
+.dots{display:flex;flex-wrap:wrap;margin:-3px}
+.dots button{flex:1 0 8%;margin:3px;padding:8px 0;font-size:.9rem;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.dots button.done{background:var(--marker);border-color:var(--marker);color:#18233a}
+.dots button.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.kind{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.prompt{font-family:var(--f-display);font-weight:600;font-size:1.5rem;line-height:1.25}
+.prompt mark{background:var(--marker);color:#18233a;padding:0 .2em;border-radius:3px}
+.hint{color:var(--muted)}
+.nav{display:flex;flex-wrap:wrap;margin:-5px}
+.nav button{flex:1 1 120px;margin:5px}
+.err{color:var(--bad);font-size:.95rem;min-height:1.2em}
+.center{text-align:center}
+.lock{border-color:var(--bad);background:var(--bad-bg)}
+.lock h2{color:var(--bad)}
+.confirm{border:2px solid var(--accent)}
+.saving{font-size:.8rem;color:var(--muted);text-align:right;min-height:1.2em}
+.row2{display:flex;flex-wrap:wrap;margin:-6px}
+.row2 .field{flex:1 1 160px;min-width:0;margin:6px}
+.chars{display:flex;flex-wrap:wrap;margin:-3px}
+.chars button{min-width:2.6em;margin:3px;padding:10px 0;font-size:1.15rem;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.chars button:active{background:var(--marker);color:#18233a}
+.fokus-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;border-radius:0;width:100%;
+  background:#b42318;color:#fff;font:inherit;text-align:center;padding:24px 16px;cursor:pointer}
+.fokus-ov b{font-family:var(--f-display);font-size:1.8rem;display:block}
+.fokus-ov span{font-size:1.1rem;opacity:.9;display:block;margin-top:10px}
+.fokus-ov em{font-style:normal;font-family:var(--f-display);font-weight:800;font-size:5rem;line-height:1;display:block;margin-top:10px}
+.banner{border-radius:12px;padding:14px 16px;font-weight:700;border:2px solid}
+.banner.bad{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.banner.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.banner p{font-weight:400;margin:6px 0 0}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.checks li:first-child{border-top:0}
+.checks .ic{flex:0 0 2em;font-weight:800;font-size:1.2rem}
+.checks .ok{color:var(--ok)} .checks .bad{color:var(--bad)} .checks .wait{color:var(--muted)} .checks .warn{color:var(--warn)}
+.checks small{display:block;color:var(--muted)}
+.result{border-radius:12px;padding:16px;font-family:var(--f-display);font-weight:800;font-size:1.3rem;text-align:center}
+.result.ok{background:var(--ok-bg);color:var(--ok)} .result.bad{background:var(--bad-bg);color:var(--bad)} .result.warn{background:var(--warn-bg);color:var(--warn)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Vokabeltest</h1><span class="tag" id="meta">wird geladen …</span></div>
+    <div class="clock" id="clock" hidden>5:00</div>
+  </header>
+
+  <div class="banner bad" id="fatal" hidden role="alert"></div>
+
+  <section id="v-start" class="card">
+    <div class="row2">
+      <div class="field"><label for="nr">Deine Nummer aus der Kursliste</label>
+        <input id="nr" type="text" inputmode="numeric" autocomplete="off" placeholder="z. B. 14"></div>
+      <div class="field"><label for="code">Startcode von der Tafel</label>
+        <input id="code" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="4 Ziffern"></div>
+    </div>
+    <ul class="rules">
+      <li>10 Aufgaben, <span id="dauer">5</span> Minuten Zeit. Du kannst vor- und zurückblättern.</li>
+      <li>Verlässt du diese Seite, wird der Test gesperrt.</li>
+      <li>Groß- und Kleinschreibung ist egal. Bei Verben darfst du „to“ weglassen.</li>
+    </ul>
+    <div class="err" id="start-err"></div>
+    <button id="btn-start">Test starten</button>
+    <p class="hint" style="margin-bottom:0">Zum ersten Mal hier? <button class="link" id="btn-check">Gerät prüfen</button></p>
+  </section>
+
+  <!-- Gerätecheck -->
+  <section id="v-check" class="card" hidden>
+    <h2>Gerätecheck</h2>
+    <p class="hint" style="margin-bottom:0">Prüft, ob der Vokabeltest auf diesem Gerät funktioniert. Es wird nichts gespeichert.</p>
+    <ul class="checks">
+      <li><span class="ic" id="c1-ic">…</span><div><b>Browser</b><small id="c1-t">wird geprüft</small></div></li>
+      <li><span class="ic" id="c2-ic">…</span><div><b>Verbindung zum Testserver</b><small id="c2-t">wird geprüft</small></div></li>
+      <li><span class="ic wait" id="c3-ic">○</span><div><b>Tippen</b><small>Tippe ins Feld und schreib <b>café</b>. Das é findest du, wenn du lange auf e drückst.</small>
+        <input id="c3-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"></div></li>
+      <li><span class="ic wait" id="c4-ic">○</span><div><b>Tastatur schließen</b><small id="c4-t">Schließe jetzt die Bildschirmtastatur und tippe danach noch einmal ins Feld oben.</small></div></li>
+    </ul>
+    <div class="result wait" id="c-res" hidden></div>
+    <button class="ghost" id="btn-check-back">Zurück zum Start</button>
+  </section>
+
+  <section id="v-q" class="card" hidden>
+    <div class="dots" id="dots"></div>
+    <div class="kind" id="q-kind"></div>
+    <div class="prompt" id="q-prompt"></div>
+    <div class="hint" id="q-hint"></div>
+    <div class="field"><label for="answer" id="answer-label">Antwort</label>
+      <input id="answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="chars" id="chars" hidden></div>
+    <div class="nav">
+      <button class="ghost" id="btn-prev">← Zurück</button>
+      <button class="ghost" id="btn-next">Weiter →</button>
+    </div>
+    <button id="btn-submit" style="width:100%">Test abgeben</button>
+    <div class="saving" id="saving"></div>
+  </section>
+
+  <section id="v-confirm" class="card confirm" hidden>
+    <h2>Wirklich abgeben?</h2>
+    <p id="confirm-text"></p>
+    <div class="nav">
+      <button class="ghost" id="btn-back">Zurück zum Test</button>
+      <button id="btn-final">Jetzt abgeben</button>
+    </div>
+  </section>
+
+  <section id="v-lock" class="card lock center" hidden>
+    <h2>Test gesperrt</h2>
+    <p id="lock-text">Du hast die Seite verlassen. Melde dich bei deiner Lehrkraft. Sobald sie freischaltet, geht es hier automatisch weiter.</p>
+  </section>
+
+  <section id="v-done" class="card center" hidden>
+    <h2>Abgegeben</h2>
+    <p>Danke! Dein Ergebnis bekommst du von deiner Lehrkraft.</p>
+  </section>
+</div>
+
+<button id="fokus-ov" class="fokus-ov" hidden aria-live="assertive">
+  <b>Tippe hier, um weiterzumachen</b>
+  <span>Sonst wird der Test gesperrt in</span>
+  <em id="fokus-n">3</em>
+</button>
+
+<script src="config.js"></script>
+<script>
+/* Bewusst einfach gehaltenes JavaScript (ES2017, ohne ?? und ?.), damit es auch auf älteren iPads läuft. */
+var API = /^https?:\/\//.test(window.VT_API||"") ? window.VT_API : "__VT_API__"; // Adresse des Apps Script: aus config.js (GitHub) – bei Google nicht nötig
+function $(id){ return document.getElementById(id) }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c] }) }
+function pad2(n){ n=String(n); return n.length<2?"0"+n:n }
+
+// ---------- Fehler sichtbar machen statt hängen zu bleiben ----------
+function fatal(title, text){
+  var f=$("fatal"); f.hidden=false;
+  f.innerHTML=esc(title)+(text?"<p>"+text+"</p>":"");
+}
+window.onerror=function(msg){
+  fatal("Auf diesem Gerät ist ein Fehler aufgetreten.",
+    "Lade die Seite neu. Hilft das nicht, nimm bitte ein anderes Gerät und sag deiner Lehrkraft Bescheid. <small>("+esc(msg)+")</small>");
+};
+
+// ---------- Verbindung: direkt bei Google oder über die Schnittstelle (GitHub Pages) ----------
+var onGoogle = !!(window.google && google.script && google.script.run);
+function call(fn){
+  var args=Array.prototype.slice.call(arguments,1);
+  if(onGoogle) return new Promise(function(res,rej){
+    var r=google.script.run.withSuccessHandler(res).withFailureHandler(rej); r[fn].apply(r,args);
+  });
+  return apiCall(fn,args,0);
+}
+function apiCall(fn,args,attempt){
+  return new Promise(function(res,rej){
+    if(API.indexOf("__VT")===0){ rej(new Error("Keine Server-Adresse")); return }
+    var x=new XMLHttpRequest();
+    x.open("POST",API,true);
+    x.setRequestHeader("Content-Type","text/plain;charset=utf-8");
+    x.timeout=20000;
+    x.onload=function(){
+      var j=null; try{ j=JSON.parse(x.responseText) }catch(e){}
+      if(!j){ rej(new Error("Ungültige Antwort vom Server")); return }
+      if(!j.ok){ rej(new Error(j.error||"Serverfehler")); return }
+      res(j.data);
+    };
+    x.onerror=x.ontimeout=function(){ rej(new Error("netz")) };
+    x.send(JSON.stringify({fn:fn,args:args}));
+  }).catch(function(e){
+    // Netzfehler einmal wiederholen
+    if(e.message==="netz" && attempt<1) return new Promise(function(r){ setTimeout(r,1200) }).then(function(){ return apiCall(fn,args,attempt+1) });
+    throw e;
+  });
+}
+var NETZ_HINWEIS="Prüfe das WLAN. Klappt es dauerhaft nicht, blockiert vielleicht ein Jugendschutz-Filter die Adressen <b>script.google.com</b> und <b>script.googleusercontent.com</b>. Dann bitte ein anderes Gerät nehmen.";
+
+// ---------- Zustand ----------
+var views=["v-start","v-check","v-q","v-confirm","v-lock","v-done"];
+function show(v){ views.forEach(function(x){ $(x).hidden = x!==v }); $("clock").hidden = !(v==="v-q"||v==="v-confirm") }
+var key=null, items=[], answers={}, cur=0, deadline=0, mode="start", clockT=null, pollT=null, saveT=null;
+function rememberKey(k){ try{ if(k) sessionStorage.setItem("vt-key",k); else sessionStorage.removeItem("vt-key") }catch(e){} }
+
+// ---------- Start ----------
+call("sInfo").then(function(i){
+  $("meta").textContent="Kurs "+i.kurs+" · "+i.test;
+  $("dauer").textContent=i.dauer;
+}).catch(function(e){
+  $("meta").textContent="keine Verbindung";
+  if(e && e.message==="Keine Server-Adresse") fatal("Die Seite ist noch nicht fertig eingerichtet.","Die Server-Adresse fehlt (config.js). Bitte der Lehrkraft Bescheid sagen.");
+  else fatal("Keine Verbindung zum Testserver.", NETZ_HINWEIS);
+});
+
+// Nach Neuladen: zurück in den eigenen Test (er ist dann gesperrt, bis die Lehrkraft freischaltet)
+(function(){
+  var k=null; try{ k=sessionStorage.getItem("vt-key") }catch(e){}
+  if(!k) return;
+  key=k;
+  call("sStatus",k).then(function(r){
+    if(r.state==="gone"){ rememberKey(null); key=null; return }
+    var txt="Die Seite wurde neu geladen oder verlassen. Melde dich bei deiner Lehrkraft. Sobald sie freischaltet, geht es hier automatisch weiter.";
+    if(r.state==="run"){ // Neuladen während des Tests = Seite verlassen → sperren
+      answers=Object.assign({},r.answers||{}); items=r.items||[]; mode="run";
+      $("lock-text").textContent=txt; toLock(true,"Seite neu geladen"); return;
+    }
+    if(r.state==="lock") $("lock-text").textContent=txt;
+    handle(r);
+  }).catch(function(){});
+})();
+
+$("btn-start").onclick=function(){
+  $("btn-start").disabled=true; $("btn-start").textContent="Test wird geladen …"; $("start-err").textContent="";
+  call("sStart",$("nr").value,$("code").value).then(function(r){
+    if(r.err){
+      $("start-err").textContent=r.err;
+      if(r.code){ $("code").value=""; $("code").focus() }
+      resetStartBtn(); return;
+    }
+    key=r.key; rememberKey(key); handle(r);
+  }).catch(function(e){
+    $("start-err").innerHTML = e.message==="netz" ? "Keine Verbindung zum Testserver. "+NETZ_HINWEIS : "Das hat nicht geklappt: "+esc(e.message)+". Bitte noch einmal tippen.";
+    resetStartBtn();
+  });
+};
+function resetStartBtn(){ $("btn-start").disabled=false; $("btn-start").textContent="Test starten" }
+$("nr").addEventListener("keydown",function(e){ if(e.key==="Enter"||e.keyCode===13) $("code").focus() });
+$("code").addEventListener("keydown",function(e){ if(e.key==="Enter"||e.keyCode===13) $("btn-start").click() });
+
+// ---------- Sonderzeichen-Leiste ----------
+function setChars(list){
+  var box=$("chars"); list=list||[];
+  box.hidden=!list.length;
+  box.innerHTML=list.map(function(ch){ return '<button type="button" data-ch="'+esc(ch)+'" aria-label="'+esc(ch)+' einfügen">'+esc(ch)+'</button>' }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("button"),function(b){
+    b.addEventListener("mousedown",function(e){ e.preventDefault() });
+    b.addEventListener("touchstart",function(e){ e.preventDefault(); insertChar(b.getAttribute("data-ch")) },{passive:false});
+    b.addEventListener("click",function(){ insertChar(b.getAttribute("data-ch")) });
+  });
+}
+var lastIns=0;
+function insertChar(ch){
+  if(Date.now()-lastIns<250) return; lastIns=Date.now();
+  var el=$("answer");
+  var a=(typeof el.selectionStart==="number")?el.selectionStart:el.value.length;
+  var b=(typeof el.selectionEnd==="number")?el.selectionEnd:el.value.length;
+  el.value=el.value.slice(0,a)+ch+el.value.slice(b);
+  try{ el.setSelectionRange(a+ch.length,a+ch.length) }catch(e){}
+  el.focus();
+  keep(); markDot();
+}
+
+function handle(r){
+  if(r.state==="run"){
+    if(r.items) items=r.items;
+    if(r.answers) answers=Object.assign({},r.answers);
+    if(r.chars) setChars(r.chars);
+    if(r.fokusSek!==undefined) fokusSek=Number(r.fokusSek);
+    deadline=Date.now()+r.remaining;
+    mode="run"; stopPoll(); renderItem(); show("v-q"); startClock();
+  } else if(r.state==="lock"){ toLock(false) }
+  else if(r.state==="done"){ mode="done"; stopPoll(); clearInterval(clockT); rememberKey(null); show("v-done") }
+  else { mode="start"; rememberKey(null); show("v-start"); $("start-err").textContent="Dein Test wurde zurückgesetzt. Gib deine Nummer neu ein."; resetStartBtn() }
+}
+
+// ---------- Aufgaben ----------
+function renderItem(){
+  var it=items[cur];
+  $("q-kind").textContent="Aufgabe "+(cur+1)+" von "+items.length+" · "+it.kind;
+  $("q-prompt").innerHTML=esc(it.prompt).replace("___","<mark>&nbsp;…&nbsp;</mark>").replace(/\[\[(.+?)\]\]/g,"<mark>$1</mark>");
+  $("q-hint").textContent=it.hint||""; $("q-hint").hidden=!it.hint;
+  $("answer-label").textContent=it.label;
+  $("answer").value=answers[cur]||"";
+  $("btn-prev").disabled=cur===0; $("btn-next").disabled=cur===items.length-1;
+  $("dots").innerHTML=items.map(function(_,i){
+    return '<button class="'+((answers[i]||"").trim()?"done":"")+(i===cur?" cur":"")+'" data-i="'+i+'" aria-label="Aufgabe '+(i+1)+'">'+(i+1)+'</button>';
+  }).join("");
+  Array.prototype.forEach.call($("dots").querySelectorAll("button"),function(b){ b.onclick=function(){ go(+b.getAttribute("data-i")) } });
+  $("answer").focus();
+}
+function markDot(){ var d=$("dots").children[cur]; if(d){ if((answers[cur]||"").trim()) d.classList.add("done"); else d.classList.remove("done") } }
+function go(i){ keep(); cur=Math.max(0,Math.min(items.length-1,i)); renderItem(); saveNow() }
+function keep(){ answers[cur]=$("answer").value }
+$("btn-prev").onclick=function(){ go(cur-1) };
+$("btn-next").onclick=function(){ go(cur+1) };
+$("answer").addEventListener("input",function(){ keep(); markDot(); clearTimeout(saveT); saveT=setTimeout(saveNow,1500) });
+$("answer").addEventListener("keydown",function(e){ if(e.key==="Enter"||e.keyCode===13){ e.preventDefault(); if(cur<items.length-1) go(cur+1) } });
+["paste","drop"].forEach(function(t){ $("answer").addEventListener(t,function(e){ e.preventDefault() }) });
+document.addEventListener("contextmenu",function(e){ if(mode==="run") e.preventDefault() });
+
+function saveNow(){
+  if(mode!=="run") return;
+  clearTimeout(saveT); $("saving").textContent="speichert …";
+  call("sSave",key,answers).then(function(r){
+    $("saving").textContent="gespeichert";
+    if(r.state==="run") deadline=Date.now()+r.remaining; else if(mode==="run") handle(r);
+  }).catch(function(){ $("saving").textContent="nicht gespeichert – Verbindung prüfen (deine Antworten bleiben erhalten)" });
+}
+
+// ---------- Zeit ----------
+function startClock(){
+  clearInterval(clockT);
+  var t=function(){
+    var ms=Math.max(0,deadline-Date.now()), s=Math.ceil(ms/1000);
+    $("clock").textContent=Math.floor(s/60)+":"+pad2(s%60);
+    if(s<=60) $("clock").classList.add("low"); else $("clock").classList.remove("low");
+    if(ms<=0 && mode==="run") submit();
+  };
+  t(); clockT=setInterval(t,500);
+}
+
+// ---------- Abgabe ----------
+$("btn-submit").onclick=function(){
+  keep();
+  var open=items.filter(function(_,i){ return !(answers[i]||"").trim() }).length;
+  $("confirm-text").textContent=open?"Du hast noch "+open+" Aufgabe"+(open===1?"":"n")+" ohne Antwort. Nach der Abgabe kannst du nichts mehr ändern.":"Alle Aufgaben sind beantwortet. Nach der Abgabe kannst du nichts mehr ändern.";
+  show("v-confirm");
+};
+$("btn-back").onclick=function(){ show("v-q"); renderItem() };
+$("btn-final").onclick=function(){ submit() };
+function submit(){
+  if(mode!=="run") return;
+  keep(); mode="sending"; clearInterval(clockT);
+  $("btn-final").disabled=true;
+  var tries=0;
+  (function attempt(){
+    call("sSubmit",key,answers).then(function(r){
+      mode="run"; $("btn-final").disabled=false;
+      handle(r.state==="lock"?{state:"lock"}:{state:"done"});
+    }).catch(function(){
+      if(++tries<4) return setTimeout(attempt,1500);
+      mode="run"; $("btn-final").disabled=false; show("v-confirm");
+      $("confirm-text").textContent="Die Abgabe hat nicht geklappt. Prüfe das WLAN und tippe noch einmal auf „Jetzt abgeben“. Deine Antworten sind nicht verloren.";
+    });
+  })();
+}
+
+// ---------- Seite verlassen = Sperre ----------
+function leave(reason){
+  if(mode!=="run") return;
+  keep(); toLock(true, reason);
+}
+function toLock(send, reason){
+  clearTimeout(blurT); hideOverlay(); blurAt=0; awayTotal=0;
+  mode="lock"; clearInterval(clockT); show("v-lock");
+  if(send){
+    // Beim Schließen/Neuladen kann eine normale Anfrage abgebrochen werden – dann per sendBeacon
+    if(!onGoogle && reason && /geschlossen|neu geladen/.test(reason) && navigator.sendBeacon){
+      try{ navigator.sendBeacon(API, JSON.stringify({fn:"sLock",args:[key,answers,reason]})) }catch(e){}
+    } else call("sLock",key,answers,reason).catch(function(){});
+  }
+  startPoll();
+}
+function startPoll(){
+  stopPoll();
+  pollT=setInterval(function(){ call("sStatus",key).then(function(r){ if(r.state!=="lock") handle(r) }).catch(function(){}) },4000);
+}
+function stopPoll(){ clearInterval(pollT) }
+document.addEventListener("visibilitychange",function(){ if(document.hidden) leave("App oder Tab gewechselt") });
+
+// Fokusverlust ohne Seitenwechsel (z. B. Split View, Slide Over):
+// Sperre, wenn der Fokus länger als fokusSek am Stück oder insgesamt länger als 4 × fokusSek weg ist.
+var fokusSek=3, blurAt=0, blurT=null, awayTotal=0, ovT=null;
+function showOverlay(limitMs){
+  var end=blurAt+limitMs;
+  $("fokus-ov").hidden=false;
+  var tick=function(){ $("fokus-n").textContent=Math.max(0,Math.ceil((end-Date.now())/1000)) };
+  tick(); clearInterval(ovT); ovT=setInterval(tick,200);
+}
+function hideOverlay(){ clearInterval(ovT); $("fokus-ov").hidden=true }
+window.addEventListener("blur",function(){
+  if(mode!=="run" || blurAt) return;
+  if(fokusSek<=0) return leave("Fenster verlassen");
+  blurAt=Date.now();
+  var rest=Math.max(0, fokusSek*4000-awayTotal), total=rest<fokusSek*1000, lim=Math.min(fokusSek*1000, rest);
+  showOverlay(lim);
+  blurT=setTimeout(function(){ if(blurAt) leave(total?"Fokus insgesamt über "+(fokusSek*4)+" s weg":"Fokus länger als "+fokusSek+" s weg") }, lim);
+});
+function focusBack(){
+  if(!blurAt) return;
+  clearTimeout(blurT); hideOverlay();
+  var ms=Date.now()-blurAt; blurAt=0;
+  if(mode!=="run") return;
+  awayTotal+=ms;
+  if(ms>=1500) call("sFokus",key,ms).catch(function(){});
+  if(awayTotal>fokusSek*4000) leave("Fokus insgesamt über "+(fokusSek*4)+" s weg");
+}
+window.addEventListener("focus",focusBack);
+document.addEventListener("touchstart",focusBack,true);
+document.addEventListener("mousedown",focusBack,true);
+document.addEventListener("keydown",focusBack,true);
+$("fokus-ov").addEventListener("click",function(){ focusBack(); if(!$("v-q").hidden) $("answer").focus() });
+window.addEventListener("pagehide",function(){ leave("Seite geschlossen oder neu geladen") });
+
+// ---------- Gerätecheck ----------
+var chk={c1:null,c2:null,c3:null,c4:null}, chkBlur=false, chkTyped=false, chkActive=false;
+function setC(n,state,text){
+  chk["c"+n]=state;
+  var ic=$("c"+n+"-ic"); ic.className="ic "+state; ic.textContent={ok:"✓",bad:"✗",warn:"!",wait:"○"}[state];
+  if(text!=null){ var t=$("c"+n+"-t"); if(t) t.innerHTML=text }
+  var r=$("c-res"), all=[chk.c1,chk.c2,chk.c3,chk.c4];
+  if(all.indexOf("bad")>=0){ r.hidden=false; r.className="result bad"; r.textContent="Dieses Gerät ist nicht geeignet. Bitte nimm für den Test ein anderes Gerät." }
+  else if(all.every(function(x){ return x==="ok"||x==="warn" })){
+    r.hidden=false;
+    if(all.indexOf("warn")>=0){ r.className="result warn"; r.textContent="Fast bereit – beachte den Hinweis oben." }
+    else { r.className="result ok"; r.textContent="✓ Dieses Gerät ist bereit für den Vokabeltest." }
+  } else r.hidden=true;
+}
+function startCheck(){
+  chkActive=true; chkBlur=false; chkTyped=false; show("v-check"); $("fatal").hidden=true;
+  $("c3-in").value=""; setC(3,"wait"); setC(4,"wait",'Schließe jetzt die Bildschirmtastatur und tippe danach noch einmal ins Feld oben.');
+  var ua=navigator.userAgent, m=ua.match(/OS (\d+)_/);
+  var oldIOS = m && /iPhone|iPad|iPod/.test(ua) && +m[1]<12;
+  if(!window.XMLHttpRequest || !window.Promise) setC(1,"bad","Dieser Browser ist zu alt.");
+  else if(oldIOS) setC(1,"warn","Sehr altes iOS ("+m[1]+"). Es kann funktionieren, ein Update auf ein aktuelles iPadOS ist aber besser.");
+  else setC(1,"ok","in Ordnung");
+  setC(2,"wait","wird geprüft …");
+  var t0=Date.now();
+  call("sPing").then(function(){
+    var ms=Date.now()-t0;
+    setC(2, ms<8000?"ok":"warn", ms<8000?"in Ordnung ("+(ms/1000).toFixed(1).replace(".",",")+" s)":"sehr langsam ("+Math.round(ms/1000)+" s) – WLAN prüfen");
+  }).catch(function(e){
+    setC(2,"bad", e.message==="netz" ? "keine Verbindung. "+NETZ_HINWEIS : "Fehler: "+esc(e.message));
+  });
+}
+$("btn-check").onclick=startCheck;
+$("btn-check-back").onclick=function(){ chkActive=false; show("v-start") };
+$("c3-in").addEventListener("input",function(){
+  var v=$("c3-in").value.trim().toLowerCase();
+  if(v==="café"){ chkTyped=true; setC(3,"ok"); }
+  else if(v==="cafe"){ chkTyped=true; setC(3,"warn"); }
+});
+$("c3-in").addEventListener("focus",function(){
+  // Nach dem Schließen der Tastatur wieder ins Feld getippt?
+  if(chkActive && chkTyped && chk.c4==="wait" && $("c3-in").getAttribute("data-blurred")==="1"){
+    setC(4, chkBlur?"warn":"ok", chkBlur
+      ? "Auf diesem Gerät meldet das Schließen der Tastatur „Fenster verlassen“. Im Test dann <b>sofort wieder ins Antwortfeld tippen</b> – oder die Tastatur einfach offen lassen."
+      : "in Ordnung – Tastatur schließen ist auf diesem Gerät kein Problem.");
+  }
+});
+$("c3-in").addEventListener("blur",function(){ if(chkTyped) $("c3-in").setAttribute("data-blurred","1") });
+window.addEventListener("blur",function(){ if(chkActive && chkTyped && chk.c4==="wait") chkBlur=true });
+if(/check/.test(location.hash)) startCheck();
+</script>
+</body>
+</html>

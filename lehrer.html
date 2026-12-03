@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --ink:#18233a; --muted:#5b6782; --line:#d9dfea;
+  --accent:#1f4fd1; --accent-ink:#ffffff; --marker:#ffe066;
+  --ok:#1d7a46; --ok-bg:#e3f4ea; --warn:#8a5a00; --warn-bg:#fff3cc; --bad:#b42318; --bad-bg:#fde7e4; --run:#1f4fd1; --run-bg:#e4ebff;
+  --dot-ok:#2fa45f; --dot-warn:#f2b01e; --dot-bad:#d93a2b;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1524; --surface:#18213a; --ink:#e7ecf7; --muted:#9aa6c2; --line:#2b3757;
+  --accent:#7ea2ff; --accent-ink:#0f1524; --marker:#e8c437;
+  --ok:#5fd394; --ok-bg:#163526; --warn:#f2c14e; --warn-bg:#3a2f12; --bad:#ff8a7a; --bad-bg:#3d1c1a; --run:#9db8ff; --run-bg:#1d2a52; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;padding:0 16px}
+.wrap{max-width:980px;margin:0 auto;padding:24px 0 48px;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--f-display);font-weight:800;font-size:1.5rem;margin:0}
+h2{font-family:var(--f-display);font-weight:600;font-size:1.15rem;margin:0}
+h3{font-family:var(--f-display);font-weight:600;font-size:1.05rem;margin:0}
+.tag{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+label{font-weight:700;font-size:.85rem}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+input,select{font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.small{padding:6px 12px;font-size:.88rem}
+button.danger{background:transparent;color:var(--bad);border:2px solid var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end}
+.toggle.on{background:var(--ok);color:#fff}
+.toggle.off{background:var(--bad);color:#fff}
+.link{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.link code{flex:1 1 240px;min-width:0;overflow-wrap:anywhere;font-size:.85rem;background:var(--bg);padding:8px 10px;border-radius:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line)}
+.tabs button{background:transparent;color:var(--muted);border-radius:10px 10px 0 0;padding:10px 16px;margin-bottom:-2px;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .badge{display:inline-block;min-width:1.4em;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--dot-warn);color:#18233a;font-size:.78rem}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.counts div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column}
+.counts b{font-family:var(--f-display);font-size:1.7rem;font-variant-numeric:tabular-nums}
+.counts span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);display:flex;flex-direction:column;gap:8px;border-left-width:6px}
+.st.läuft{border-left-color:var(--run)} .st.gesperrt{border-left-color:var(--bad);background:var(--bad-bg)} .st.abgegeben{border-left-color:var(--ok)}
+.st .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.st .nr{font-family:var(--f-display);font-weight:800;font-size:1.3rem}
+.pill{font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.p-läuft{background:var(--run-bg);color:var(--run)} .p-gesperrt{background:var(--bad);color:#fff} .p-abgegeben{background:var(--ok-bg);color:var(--ok)}
+.p-ok{background:var(--ok-bg);color:var(--ok)} .p-warn{background:var(--warn-bg);color:var(--warn)} .p-bad{background:var(--bad-bg);color:var(--bad)}
+.meta{font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--accent)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.empty{color:var(--muted);padding:12px 0}
+.err{color:var(--bad);min-height:1.2em}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{background:transparent;color:var(--ink);border:2px solid var(--line);padding:6px 12px;font-size:.9rem}
+.chips button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.groups{display:flex;flex-direction:column;gap:12px}
+.grp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.grp .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.grp .exp{font-size:.9rem;color:var(--muted)}
+.ans{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.d-ok{background:var(--dot-ok)} .d-warn{background:var(--dot-warn)} .d-bad{background:var(--dot-bad)}
+.ans .txt{min-width:0;overflow-wrap:anywhere;font-weight:700}
+.ans .txt small{font-weight:400;color:var(--muted);margin-left:6px}
+.ans .why{grid-column:2/3;font-size:.82rem;color:var(--muted)}
+.ans .pts{grid-row:1/3;grid-column:3;display:flex;gap:4px}
+.pts button{padding:5px 12px;font-size:.9rem;background:transparent;color:var(--ink);border:2px solid var(--line)}
+.pts button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.fehler{display:flex;flex-direction:column;gap:10px}
+.fz{display:grid;grid-template-columns:2.2em 1fr auto;gap:2px 12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fz .rk{font-family:var(--f-display);font-weight:800;font-size:1.4rem;color:var(--muted);grid-row:1/4}
+.fz .w{font-weight:400;min-width:0}
+.fz .q{font-family:var(--f-display);font-weight:800;font-size:1.2rem;font-variant-numeric:tabular-nums;grid-row:1/3;grid-column:3;text-align:right}
+.fz .bar{grid-column:2/4;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.fz .bar i{display:block;height:100%;background:var(--dot-bad)}
+.fz .sub{font-size:.85rem;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:rgba(10,15,30,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto;z-index:5}
+.overlay .card{max-width:720px;width:100%}
+.items{display:flex;flex-direction:column;gap:8px}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;border-left-width:5px}
+.item.s-ok{border-left-color:var(--ok)} .item.s-warn{border-left-color:var(--warn);background:var(--warn-bg)} .item.s-bad{border-left-color:var(--bad)}
+.item .q{font-size:.85rem;color:var(--muted);min-width:0}
+.item>.pill{align-self:start;justify-self:end;white-space:normal;text-align:center;max-width:14em;line-height:1.3;padding:3px 10px}
+.item .q .tk{font-size:.72rem}
+.item .a{min-width:0;overflow-wrap:anywhere}
+.item .exp{font-size:.85rem;color:var(--muted);grid-column:1/-1}
+.item .pts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.qrbox{background:#fff;padding:20px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:12px;color:#18233a}
+.qrbox #qr img,.qrbox #qr canvas{width:min(70vw,420px)!important;height:auto!important}
+.log{margin:0;padding-left:18px;font-size:.9rem;color:var(--muted)}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.tc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.tc.on{border-color:var(--accent);border-width:2px}
+.tc .nm{font-family:var(--f-display);font-weight:800;font-size:1.1rem;overflow-wrap:anywhere}
+.tc .rn{display:flex;gap:6px;flex-wrap:wrap}
+.tc .rn input{flex:1 1 160px;padding:6px 10px}
+.ed-head{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.hd-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ed-scroll{overflow-x:auto}
+table.ed{width:100%;border-collapse:collapse;min-width:620px}
+table.ed th{text-align:left;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 6px;border-bottom:2px solid var(--line)}
+table.ed td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.ed td:first-child{color:var(--muted);font-variant-numeric:tabular-nums;width:2.5em}
+table.ed input[type=text]{padding:7px 9px;font-size:.95rem;border-width:1px}
+table.ed input[type=checkbox]{width:auto;transform:scale(1.2)}
+table.ed td.c{text-align:center;width:6em}
+table.ed td.x{width:2.5em}
+table.ed td.x button{padding:4px 9px;background:transparent;color:var(--bad);border:0;font-size:1.1rem}
+table.ed tr.bad input{border-color:var(--bad)}
+.dirty{color:var(--warn);font-weight:700}
+.warnbox{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);border-radius:10px;padding:10px 14px;font-weight:700}
+.codebox{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--bg);border-radius:12px;padding:10px 14px}
+.codebox>div{display:flex;flex-direction:column}
+.codebox b{font-family:var(--f-display);font-weight:800;font-size:2rem;letter-spacing:.15em;font-variant-numeric:tabular-nums;line-height:1.1}
+.qrcode{font-family:var(--f-display);font-size:1.6rem}
+.qrcode b{font-size:3rem;letter-spacing:.15em}
+.p-nta{background:var(--run-bg);color:var(--run)}
+table.noten{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.noten th,table.noten td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+table.noten th{font-size:.78rem;color:var(--muted);font-weight:700;vertical-align:bottom;white-space:normal;min-width:5.5em}
+table.noten th:first-child,table.noten td:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+table.noten td.avg{font-weight:800;background:var(--bg)}
+table.noten td small{display:block;color:var(--muted);font-size:.75rem}
+.task{display:flex;flex-direction:column;gap:3px;min-width:0}
+.task .tk{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.task .tp{font-family:var(--f-display);font-weight:600;font-size:1.08rem;line-height:1.3;color:var(--ink);overflow-wrap:anywhere}
+.task .th{font-size:.85rem;color:var(--muted)}
+.task .tl{font-size:.78rem;color:var(--muted);font-style:italic}
+.gap{display:inline-block;min-width:3.5em;border-bottom:2px solid var(--ink);background:var(--marker);color:#18233a;border-radius:3px 3px 0 0;text-align:center}
+mark.mk{background:var(--marker);color:#18233a;padding:0 .2em;border-radius:3px}
+.ins{font-size:.85rem;color:var(--muted);font-weight:400;margin-top:2px}
+.ans.done{opacity:.6}
+.ans.done .why{color:var(--ok)}
+.ins u{color:var(--ink)}
+.grp .task .tp{font-size:1.2rem}
+.kurse{display:flex;gap:8px;flex-wrap:wrap}
+.kchip{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:99px;padding:4px 6px 4px 14px;font-weight:700}
+.kchip.on{border-color:var(--accent)}
+.kchip small{font-weight:400;color:var(--muted)}
+.kchip button{padding:3px 10px;font-size:.8rem;background:transparent;color:var(--bad);border:0}
+.row-add{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.95rem}
+.check input{width:auto;margin-top:4px}
+.danger-zone{border-color:var(--bad)}
+.danger-zone h2{color:var(--bad)}
+/* ---------- Druck ---------- */
+#print{display:none}
+#print-bar{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);padding:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:2}
+.page{background:#fff;color:#000;width:210mm;max-width:100%;margin:16px auto;padding:12mm 14mm;box-sizing:border-box;font-family:var(--f-body);font-size:12px;line-height:1.3;border:1px solid #ccc}
+.page h4{font-family:var(--f-display);font-size:18px;margin:0}
+.page .ph{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #000;padding-bottom:5px;margin-bottom:6px;flex-wrap:wrap}
+.page .name{display:flex;gap:28px;margin:4px 0 8px;flex-wrap:wrap}
+.page .line{display:inline-block;min-width:200px;border-bottom:1px solid #000}
+.page table{width:100%;border-collapse:collapse}
+.page th,.page td{border:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top}
+.page th{background:#eee;font-size:10.5px}
+.page td.pt{text-align:center;font-weight:700;white-space:nowrap}
+.page .sum{display:flex;gap:24px;margin:8px 0 4px;font-size:13px;flex-wrap:wrap;align-items:baseline}
+.page .sum b{font-family:var(--f-display);font-size:17px}
+.page .key{font-size:9.5px;color:#333}
+.page .sig{margin-top:16px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.page .note{font-size:11px;color:#444;margin-top:4px}
+.page .task{gap:1px}
+.page .task .tk{color:#555;font-size:8.5px}
+.page .task .tp{font-size:12px;color:#000;line-height:1.25}
+.page .task .th,.page .ins{font-size:9.5px;color:#444}
+.page .task .tl{display:none}
+.page .gap{background:none;border-bottom:1.5px solid #000;min-width:4em;color:transparent}
+.page mark.mk{background:none;color:#000;font-weight:700;text-decoration:underline;padding:0}
+@media print{
+  @page{size:A4;margin:0} /* ohne Rand druckt der Browser keine Kopf-/Fußzeile (Link, Datum) */
+  body{background:#fff;padding:0}
+  body.printing .wrap,body.printing .overlay,body.printing #print-bar{display:none!important}
+  body.printing #print{display:block!important}
+  .page{border:0;margin:0;padding:12mm 14mm;width:210mm;max-width:none;page-break-after:always;break-after:page;box-sizing:border-box;overflow:hidden}
+  .page:last-child{page-break-after:auto;break-after:auto}
+}
+body.printing .wrap{display:none}
+body.printing #print{display:block}
+#loadbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:20;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .15s}
+#loadbar::before{content:"";position:absolute;inset:0;width:40%;background:var(--accent);animation:lb 1s ease-in-out infinite}
+body.loading #loadbar{opacity:1}
+@keyframes lb{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+button.busy{position:relative;color:transparent!important}
+button.busy::after{content:"";position:absolute;left:50%;top:50%;width:1em;height:1em;margin:-.5em 0 0 -.5em;border-radius:50%;border:2px solid currentColor;border-color:var(--muted) transparent var(--muted) transparent;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#loadbar::before,button.busy::after{animation-duration:3s}}
+[hidden]{display:none!important}
+@media (max-width:520px){.counts{grid-template-columns:repeat(2,1fr)}.ans{grid-template-columns:auto 1fr}.ans .pts{grid-row:auto;grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div id="loadbar" aria-hidden="true"></div>
+<div class="wrap">
+  <header><h1>Vokabeltest · Lehreransicht</h1><span class="tag" id="meta"></span></header>
+
+  <section id="v-login" class="card" style="max-width:360px">
+    <div class="field"><label for="pin">Lehrer-PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"></div>
+    <div class="err" id="login-err"></div>
+    <button id="btn-login">Öffnen</button>
+  </section>
+
+  <div id="v-main" hidden style="display:flex;flex-direction:column;gap:18px">
+    <section class="card">
+      <div class="settings">
+        <div class="field"><label for="s-kurs">Kurs</label><select id="s-kurs"></select></div>
+        <div class="field"><label for="s-test">Test</label><select id="s-test"></select></div>
+        <div class="field"><label for="s-stufe">Notenschlüssel</label><select id="s-stufe"><option value="Mittelstufe">Mittelstufe (Noten)</option><option value="EF">EF (Noten, 4 ab 50 %)</option><option value="Oberstufe">Q1/Q2 (Punkte)</option></select></div>
+        <div class="field"><label for="s-dauer">Minuten</label><input id="s-dauer" type="number" min="1" max="90"></div>
+        <div class="field"><label for="s-fokus" title="Wie lange die Seite den Fokus verlieren darf (z. B. Tastatur schließen), bevor gesperrt wird. 0 = sofort.">Sperre nach Fokusverlust (s)</label><input id="s-fokus" type="number" min="0" max="120"></div>
+        <button class="ghost" id="btn-save">Übernehmen</button>
+        <button class="toggle" id="btn-open"></button>
+      </div>
+      <div class="codebox" id="codebox">
+        <div><span class="tag">Startcode für die Schüler</span><b id="code-big">–</b></div>
+        <button class="ghost small" id="btn-newcode">Neuer Code</button>
+        <span class="meta" id="code-hint">Wird beim Öffnen des Tests erzeugt.</span>
+      </div>
+      <div class="link"><code id="url"></code><button class="ghost small" id="btn-copy">Link kopieren</button><button class="ghost small" id="btn-qr">QR-Code zeigen</button></div>
+      <div class="warnbox" id="problem" hidden></div>
+      <div class="err" id="main-err"></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="on" data-tab="live">Live</button>
+      <button data-tab="korr">Korrigieren<span class="badge" id="b-korr" hidden>0</span></button>
+      <button data-tab="fehler">Fehlerliste</button>
+      <button data-tab="druck">Drucken</button>
+      <button data-tab="noten">Noten</button>
+      <button data-tab="tests">Tests</button>
+      <button data-tab="jahr">Kurse &amp; Schuljahr</button>
+    </nav>
+
+    <!-- Live -->
+    <section id="t-live" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="row-add">
+          <div class="field" style="flex:1 1 220px"><label for="nach-nr">Nachschreiben freigeben (Nummern)</label><input id="nach-nr" placeholder="z. B. 4, 17" autocomplete="off" inputmode="numeric"></div>
+          <button class="ghost" id="btn-nach">Freigeben</button>
+        </div>
+        <p class="meta" style="margin:0" id="nach-info">Diese Nummern können den ausgewählten Test einmal schreiben, auch wenn er für den Kurs geschlossen ist. Sie brauchen den Startcode.</p>
+      </div>
+      <div class="counts">
+        <div><b id="c-run">0</b><span>schreiben</span></div>
+        <div><b id="c-lock">0</b><span>gesperrt</span></div>
+        <div><b id="c-done">0</b><span>abgegeben</span></div>
+        <div><b id="c-flag">0</b><span>zu prüfen</span></div>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+
+    <!-- Korrigieren -->
+    <section id="t-korr" hidden style="display:flex;flex-direction:column;gap:14px">
+      <p class="meta" style="margin:0">Jede Antwort steht nur einmal da, auch wenn mehrere sie geschrieben haben. Deine Bewertung gilt für alle diese Schüler und automatisch für Nachschreiber.</p>
+      <div class="acts"><button class="ghost small" id="btn-rescore">Alle Tests dieses Kurses neu bewerten</button><span class="meta" id="rescore-info"></span></div>
+      <div class="chips" id="k-filter">
+        <button class="on" data-f="pruef">Zu prüfen</button>
+        <button data-f="falsch">Alle nicht richtigen</button>
+        <button data-f="alle">Alles</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="meta" id="k-sum"></div><div class="meta" id="k-save" aria-live="polite"></div></div>
+      <div class="groups" id="k-groups"></div>
+    </section>
+
+    <!-- Fehlerliste -->
+    <section id="t-fehler" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <p class="meta" style="margin:0" id="f-sum"></p>
+        <button class="ghost small" id="btn-print-fehler">Fehlerliste drucken</button>
+      </div>
+      <div class="fehler" id="f-list"></div>
+    </section>
+
+    <!-- Drucken -->
+    <section id="t-druck" hidden class="card">
+      <h2>Korrigierte Tests zum Zurückgeben</h2>
+      <p class="meta" style="margin:0">Eine Seite pro Schüler mit Antworten, Lösungen, Punkten, Note und Feldern für Name und Unterschrift der Eltern. Prüfe vorher die Grenzfälle unter „Korrigieren“.</p>
+      <div class="acts"><button id="btn-print-all">Alle abgegebenen Tests drucken</button></div>
+      <div class="meta" id="d-sum"></div>
+    </section>
+
+    <!-- Noten -->
+    <section id="t-noten" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <p class="meta" style="margin:0" id="n-sum"></p>
+        <div class="acts"><button class="ghost small" id="btn-n-copy">Für Excel kopieren</button><button class="ghost small" id="btn-n-print">Drucken</button></div>
+      </div>
+      <div class="card" style="padding:0"><div class="ed-scroll"><table class="noten" id="n-table"></table></div></div>
+    </section>
+
+    <!-- Tests -->
+    <section id="t-tests" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div id="tl-view" style="display:flex;flex-direction:column;gap:14px">
+        <div class="row-add">
+          <div class="field" style="flex:1 1 220px"><label for="new-test">Neuer Test</label><input id="new-test" placeholder="z. B. OL Unit 3 S. 210" autocomplete="off"></div>
+          <button id="btn-new-test">Leeren Test anlegen</button>
+        </div>
+        <div class="tlist" id="tl-list"></div>
+      </div>
+
+      <div id="ed-view" hidden style="display:flex;flex-direction:column;gap:14px">
+        <div class="ed-head">
+          <div class="field" style="flex:1 1 260px"><label for="ed-name">Name des Tests</label><input id="ed-name" autocomplete="off"></div>
+          <div class="acts"><button id="btn-ed-save">Speichern</button><button class="ghost" id="btn-ed-cancel">Zurück</button></div>
+        </div>
+        <p class="meta" id="ed-info" style="margin:0"></p>
+        <div class="err" id="ed-err"></div>
+
+        <div class="card">
+          <div class="hd-row"><h2>Vokabeln <span class="tag" id="ed-wc"></span></h2><button class="ghost small" id="btn-add-w">+ Vokabel</button></div>
+          <p class="meta" style="margin:0">Mehrere richtige Antworten trennst du mit Semikolon, wie im Buch: <i>Schließfach; Spind</i>. Häkchen „nur FS → DE“, wenn die deutsche Bedeutung mehrdeutig ist.</p>
+          <div class="ed-scroll"><table class="ed"><thead><tr><th>#</th><th>Fremdsprache</th><th>Deutsch</th><th title="nur Fremdsprache → Deutsch abfragen">nur FS → DE</th><th></th></tr></thead><tbody id="ed-w"></tbody></table></div>
+        </div>
+
+        <div class="card">
+          <div class="hd-row"><h2>Beispielsätze <span class="tag" id="ed-sc"></span></h2><button class="ghost small" id="btn-add-s">+ Satz</button></div>
+          <p class="meta" style="margin:0">Die Lücke schreibst du als drei Unterstriche: <i>We live in the middle of ___.</i></p>
+          <div class="ed-scroll"><table class="ed"><thead><tr><th>#</th><th>Satz mit Lücke</th><th>Hinweis (Deutsch)</th><th>Lösung</th><th></th></tr></thead><tbody id="ed-s"></tbody></table></div>
+        </div>
+        <div class="acts"><button id="btn-ed-save2">Speichern</button></div>
+      </div>
+    </section>
+
+    <!-- Kurse & Schuljahr -->
+    <section id="t-jahr" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div class="card">
+        <h2>Kurse</h2>
+        <div class="kurse" id="kurs-list"></div>
+        <div class="row-add">
+          <div class="field" style="flex:1 1 180px"><label for="new-kurs">Neuer Kurs</label><input id="new-kurs" placeholder="z. B. 8a oder Spanisch EF" autocomplete="off"></div>
+          <button id="btn-add-kurs">Kurs anlegen</button>
+        </div>
+        <p class="meta" style="margin:0">Entfernen nimmt den Kurs nur aus der Auswahl. Seine Ergebnisse bleiben in der Tabelle.</p>
+      </div>
+
+      <div class="card">
+        <h2>Nachteilsausgleich Rechtschreibung <span class="tag" id="nta-kurs"></span></h2>
+        <div class="row-add">
+          <div class="field" style="flex:1 1 220px"><label for="nta-nr">Nummern im ausgewählten Kurs</label><input id="nta-nr" placeholder="z. B. 3, 12" autocomplete="off" inputmode="numeric"></div>
+          <button class="ghost" id="btn-nta">Speichern</button>
+        </div>
+        <p class="meta" style="margin:0">Für diese Nummern gilt: Fehlende Akzente oder Umlaute und kleine Rechtschreibfehler zählen voll, größere geben noch einen halben Punkt. Ab etwa 5 Buchstaben ist 1 Fehler frei, ab 10 Buchstaben 2. Entsteht ein anderes echtes Wort, entscheidest du wie gewohnt. Bereits abgegebene Tests werden beim Speichern neu bewertet. Auf dem Ausdruck für die Eltern steht dazu nichts.</p>
+      </div>
+
+      <div class="card">
+        <h2>Adresse der Schülerseite</h2>
+        <div class="row-add">
+          <div class="field" style="flex:1 1 280px"><label for="gh-link">Link, den Schüler bekommen (Link-Feld und QR-Code oben)</label><input id="gh-link" placeholder="https://phhirsch.github.io/voctests/" autocomplete="off"></div>
+          <button class="ghost" id="btn-gh-save">Speichern</button>
+        </div>
+        <p class="meta" style="margin:0" id="gh-info"></p>
+      </div>
+
+      <div class="card danger-zone">
+        <h2>Schuljahr abschließen</h2>
+        <p style="margin:0">Legt eine vollständige Kopie der Tabelle als Archiv in deinem Google Drive an. Danach werden alle Testversuche, Ergebnisse und Korrekturentscheidungen gelöscht, und der Test wird geschlossen. PIN und Einstellungen bleiben.</p>
+        <div class="field"><label for="arch-name">Name des Archivs</label><input id="arch-name" autocomplete="off"></div>
+        <label class="check"><input type="checkbox" id="arch-kurse" checked> Kursliste leeren (neue Klassen im nächsten Jahr)</label>
+        <label class="check"><input type="checkbox" id="arch-pool"> Vokabel-Pool leeren (sonst bleiben alle Tests für den nächsten Jahrgang erhalten)</label>
+        <div class="field"><label for="arch-ok">Zur Bestätigung ARCHIVIEREN eintippen</label><input id="arch-ok" autocomplete="off" autocapitalize="characters"></div>
+        <button class="danger" id="btn-archive">Archivieren und auf null stellen</button>
+        <div id="arch-result" class="meta"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="overlay" id="ov-detail" hidden><section class="card" id="detail"></section></div>
+<div class="overlay" id="ov-qr" hidden><div class="qrbox"><strong style="font-family:var(--f-display);font-size:1.3rem">Vokabeltest – mit der Kamera scannen</strong><div id="qr"></div><div class="qrcode">Startcode: <b id="qr-code">–</b></div><button id="btn-qr-close">Schließen</button></div></div>
+
+<div id="print">
+  <div id="print-bar" style="max-width:980px;margin:0 auto">
+    <button id="btn-do-print">Drucken</button>
+    <button class="ghost" id="btn-print-close">Schließen</button>
+    <span class="meta">Erscheint kein Druckfenster, drücke Strg + P.</span>
+  </div>
+  <div id="pages"></div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let inflight=0, lastBtn=null;
+document.addEventListener("pointerdown",e=>{ const b=e.target.closest("button"); lastBtn=b||null; if(b) setTimeout(()=>{ if(lastBtn===b) lastBtn=null },800) },true);
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ const b=document.activeElement; lastBtn=b&&b.tagName==="BUTTON"?b:null } },true);
+// Läuft die Seite bei Google, direkt über google.script.run – sonst (GitHub Pages) über die Schnittstelle in config.js
+const ON_GOOGLE=!!(window.google&&google.script&&google.script.run);
+const API=/^https?:\/\//.test(window.VT_API||"")?window.VT_API:"";
+function rawCall(fn,args){
+  if(ON_GOOGLE) return new Promise((res,rej)=>{ const r=google.script.run.withSuccessHandler(res).withFailureHandler(rej); r[fn](...args) });
+  if(!API) return Promise.reject(new Error("Die Server-Adresse fehlt (config.js)."));
+  return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args})})
+    .catch(()=>{ throw new Error("Keine Verbindung zum Server. Bitte Internetverbindung prüfen.") })
+    .then(r=>r.json()).then(j=>{ if(!j.ok) throw new Error(j.error||"Serverfehler"); return j.data });
+}
+function call(fn,...a){
+  const btn=(fn==="tDaten"||fn==="tKorrektur")?null:lastBtn; lastBtn=null;
+  if(btn){ btn.classList.add("busy"); btn.disabled=true }
+  inflight++; document.body.classList.add("loading");
+  return rawCall(fn,a)
+    .finally(()=>{ inflight--; if(!inflight) document.body.classList.remove("loading"); if(btn&&btn.isConnected){ btn.classList.remove("busy"); btn.disabled=false } });
+}
+function fp(p){ return esc(p).replace("___",'<span class="gap">&nbsp;…&nbsp;</span>').replace(/\[\[(.+?)\]\]/g,'<mark class="mk">$1</mark>') }
+/** Aufgabe so, wie die SuS sie sehen: Typ, Satz/Wort, Hinweis, gefragtes Feld */
+function task(it, num){
+  return `<div class="task">
+    <span class="tk">${num?`Aufgabe ${num} · `:""}${esc(it.kind)}</span>
+    <div class="tp">${fp(it.prompt)}</div>
+    ${it.hint?`<div class="th">${esc(it.hint)}</div>`:""}
+    ${it.label?`<div class="tl">Gefragt: ${esc(it.label)}</div>`:""}
+  </div>`;
+}
+/** Antwort der SuS in die Lücke eingesetzt, damit man den ganzen Satz liest */
+function inSentence(it, ans){
+  if(!String(it.prompt).includes("___") || !ans) return "";
+  return `<div class="ins">Im Satz: ${esc(it.prompt).replace("___",`<u><b>${esc(ans)}</b></u>`)}</div>`;
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const half=p=>p===.5?"½":String(p).replace(".",",");
+const fmtPts=p=>String(p).replace(".5",",5");
+let PIN="", D=null, K=null, pollT=null, detailKey=null, armed={}, tab="live", kf="pruef";
+try{ PIN=sessionStorage.getItem("vt-pin")||"" }catch(e){}
+
+// ---------- Anmeldung ----------
+$("btn-login").onclick=login;
+$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+async function login(){
+  const p=$("pin").value||PIN;
+  try{ D=await call("tDaten",p); PIN=p; try{sessionStorage.setItem("vt-pin",p)}catch(e){}
+    $("v-login").hidden=true; $("v-main").hidden=false; fillSettings(); render(); loadKorr();
+    clearInterval(pollT); pollT=setInterval(()=>refresh(true),5000);
+  }catch(e){ $("login-err").textContent=String(e.message||e).replace(/^Error:\s*/,"")||"PIN stimmt nicht." }
+}
+if(PIN){ $("pin").value=PIN; login() }
+
+async function refresh(fromPoll){
+  if(fromPoll && (inflight>0 || document.hidden)) return;
+  try{ const before=D?D.list.filter(x=>x.status==="abgegeben").length:0;
+    D=await call("tDaten",PIN); render(); $("main-err").textContent="";
+    const now=D.list.filter(x=>x.status==="abgegeben").length;
+    if(now!==before && (tab==="korr"||tab==="fehler")) loadKorr(); else if(now!==before) loadKorr(true);
+  }catch(e){ $("main-err").textContent="Aktualisieren fehlgeschlagen – Verbindung prüfen." }
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  tab=b.dataset.tab;
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  ["live","korr","fehler","druck","noten","tests","jahr"].forEach(t=>$("t-"+t).hidden=t!==tab);
+  if(tab==="noten") loadNoten();
+  if(tab==="korr"||tab==="fehler"||tab==="druck"){ flushDecisions().then(()=>loadKorr()) }
+  if(tab==="tests" && !ED) loadTests();
+});
+
+// ---------- Einstellungen ----------
+function fillSettings(){
+  fixUrl();
+  const c=D.cfg;
+  $("s-kurs").innerHTML=c.kurse.length
+    ? (c.kurs?"":`<option value="" selected>– Kurs wählen –</option>`)+c.kurse.map(k=>`<option ${k===c.kurs?"selected":""}>${esc(k)}</option>`).join("")
+    : `<option value="">– zuerst Kurs anlegen –</option>`;
+  renderKurse();
+  $("s-dauer").value=c.dauer; $("s-stufe").value=c.stufe==="EF"?"EF":/ober/i.test(c.stufe)?"Oberstufe":"Mittelstufe";
+  const known=D.tests.indexOf(c.test)>=0;
+  $("s-test").innerHTML=(known?"":`<option value="" selected>– Test wählen –</option>`)+D.tests.map(t=>`<option ${t===c.test?"selected":""}>${esc(t)}</option>`).join("");
+  $("url").textContent=D.url;
+}
+$("s-test").onchange=async()=>{
+  const t=$("s-test").value; if(!t) return;
+  try{ D=await call("tEinstellungen",PIN,{test:t}); render(); fillSettings(); loadKorr(true); $("main-err").textContent="" }
+  catch(e){ $("main-err").textContent=e.message }
+};
+$("s-kurs").onchange=async()=>{
+  const k=$("s-kurs").value; if(!k) return;
+  try{ D=await call("tEinstellungen",PIN,{kurs:k}); render(); fillSettings(); loadKorr(true); $("main-err").textContent="" }
+  catch(e){ $("main-err").textContent=e.message }
+};
+// ---------- Kurse verwalten ----------
+function renderKurse(){
+  const c=D.cfg;
+  $("kurs-list").innerHTML=c.kurse.length?c.kurse.map(k=>`<span class="kchip ${k===c.kurs?"on":""}">${esc(k)}${k===c.kurs?" <small>aktiv</small>":`<button data-k="${esc(k)}">${armed["kurs"+k]?"Sicher?":"entfernen"}</button>`}</span>`).join(""):`<span class="meta">Noch keine Kurse angelegt.</span>`;
+  $("kurs-list").querySelectorAll("button[data-k]").forEach(b=>b.onclick=async()=>{
+    const k=b.dataset.k, id="kurs"+k;
+    if(!armed[id]){ armed[id]=true; renderKurse(); setTimeout(()=>{ delete armed[id]; renderKurse() },3000); return }
+    delete armed[id];
+    try{ D=await call("tKursEntfernen",PIN,k); render(); fillSettings() }catch(e){ $("main-err").textContent=e.message; renderKurse() }
+  });
+}
+$("btn-add-kurs").onclick=async()=>{
+  const n=$("new-kurs").value.trim(); if(!n) return;
+  try{ D=await call("tKursAnlegen",PIN,n); $("new-kurs").value=""; render(); fillSettings(); $("main-err").textContent="" }
+  catch(e){ $("main-err").textContent=e.message }
+};
+$("new-kurs").addEventListener("keydown",e=>{if(e.key==="Enter")$("btn-add-kurs").click()});
+// ---------- Schuljahr abschließen ----------
+(function(){ const d=new Date(), y=d.getFullYear(), s=d.getMonth()>=7?y:y-1; $("arch-name").value=`Vokabeltests Archiv ${s}/${String(s+1).slice(-2)}` })();
+$("btn-archive").onclick=async()=>{
+  if($("arch-ok").value.trim().toUpperCase()!=="ARCHIVIEREN"){ $("arch-result").textContent="Bitte zur Bestätigung ARCHIVIEREN eintippen."; return }
+  $("btn-archive").disabled=true; $("arch-result").textContent="Archiv wird angelegt …";
+  try{
+    const r=await call("tArchivieren",PIN,{name:$("arch-name").value,kurseLeeren:$("arch-kurse").checked,poolLeeren:$("arch-pool").checked,bestaetigung:$("arch-ok").value});
+    $("arch-ok").value="";
+    $("arch-result").innerHTML=`Fertig. Das Archiv „${esc(r.name)}“ liegt in deinem Google Drive: <a href="${esc(r.url)}" target="_blank" rel="noopener">Archiv öffnen</a>. Alles ist auf null gestellt.`;
+    await refresh(); fillSettings(); loadKorr(true);
+  }catch(e){ $("arch-result").textContent=e.message }
+  $("btn-archive").disabled=false;
+};
+$("btn-save").onclick=async()=>{
+  try{ const o={stufe:$("s-stufe").value,dauer:$("s-dauer").value}; if($("s-kurs").value) o.kurs=$("s-kurs").value; if($("s-test").value) o.test=$("s-test").value;
+    D=await call("tEinstellungen",PIN,o);
+    render(); fillSettings(); loadKorr(true); $("main-err").textContent="";
+  }catch(e){ $("main-err").textContent=e.message }
+};
+$("btn-open").onclick=async()=>{
+  const want=!D.cfg.offen; D.cfg.offen=want; render(); // sofort umschalten, Server bestätigt
+  try{ D=await call("tEinstellungen",PIN,{offen:want}); render() }catch(e){ D.cfg.offen=!want; render(); $("main-err").textContent=String(e.message||e).replace(/^Error:\s*/,"") }
+};
+$("btn-copy").onclick=()=>{ const t=D.url; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{ $("btn-copy").textContent="Kopiert"; setTimeout(()=>$("btn-copy").textContent="Link kopieren",2000)}).catch(()=>{ const r=document.createRange(); r.selectNode($("url")); getSelection().removeAllRanges(); getSelection().addRange(r) }) };
+$("btn-qr").onclick=()=>{ $("qr").innerHTML=""; if(window.QRCode) new QRCode($("qr"),{text:D.url,width:420,height:420,correctLevel:QRCode.CorrectLevel.M}); else $("qr").textContent=D.url; $("ov-qr").hidden=false };
+$("btn-qr-close").onclick=()=>$("ov-qr").hidden=true;
+$("s-fokus").onchange=async()=>{
+  const v=$("s-fokus").value;
+  try{ D=await call("tEinstellungen",PIN,{fokusSek:v}); $("s-fokus").blur(); render() }catch(e){ $("main-err").textContent=e.message }
+};
+$("btn-newcode").onclick=async()=>{ try{ D=await call("tNeuerCode",PIN); render() }catch(e){ $("main-err").textContent=e.message } };
+$("btn-nach").onclick=async()=>{
+  try{ D=await call("tNachschreiben",PIN,$("nach-nr").value); $("nach-nr").value=""; render(); $("main-err").textContent="" }
+  catch(e){ $("main-err").textContent=String(e.message||e).replace(/^Error:\s*/,"") }
+};
+$("nach-nr").addEventListener("keydown",e=>{ if(e.key==="Enter") $("btn-nach").click() });
+$("btn-nta").onclick=async()=>{
+  try{ D=await call("tNtaSetzen",PIN,$("nta-nr").value); $("nta-nr").blur(); render(); loadKorr(true); $("main-err").textContent="Nachteilsausgleich gespeichert." ; setTimeout(()=>{ if($("main-err").textContent==="Nachteilsausgleich gespeichert.") $("main-err").textContent="" },2500) }
+  catch(e){ $("main-err").textContent=e.message }
+};
+
+$("btn-rescore").onclick=async()=>{
+  try{ const r=await call("tNeuBewerten",PIN); $("rescore-info").textContent=`${r.n} Tests nach den aktuellen Regeln neu bewertet.`; loadKorr(true); refresh() }
+  catch(e){ $("main-err").textContent=e.message }
+};
+
+// ---------- Adresse der Schülerseite ----------
+// Auf GitHub: ohne Eintrag automatisch der Ordner dieser Seite (…/voctests/)
+function fixUrl(){ if(D && !ON_GOOGLE && !D.link) D.url=new URL("./",location.href).href }
+function renderGithub(){
+  if(!D) return;
+  if(document.activeElement!==$("gh-link")) $("gh-link").value=D.link||"";
+  $("gh-info").innerHTML=`Schüler-Link: <b>${esc(D.url)}</b> · Gerätecheck: <b>${esc(D.url.replace(/#.*$/,""))}#check</b>`+(D.link?"":" · Feld leer = automatisch");
+}
+$("btn-gh-save").onclick=async()=>{
+  try{ D=await call("tEinstellungen",PIN,{link:$("gh-link").value.trim()}); $("gh-link").blur(); render(); fillSettings(); $("main-err").textContent="" }
+  catch(e){ $("main-err").textContent=String(e.message||e).replace(/^Error:\s*/,"") }
+};
+
+// ---------- Notenübersicht ----------
+let N=null;
+async function loadNoten(){
+  await flushDecisions();
+  try{ N=await call("tNoten",PIN); renderNoten() }catch(e){ $("main-err").textContent=e.message }
+}
+const ober=()=>N&&/ober/i.test(N.stufe);
+const fmtAvg=v=>v==null?"–":String(v.toFixed(ober()?1:2)).replace(".",",");
+function cellNote(x){ return x?esc(String(x.note).replace(" P.","")):"" }
+function renderNoten(){
+  if(!N) return;
+  if(!N.list.length){ $("n-sum").textContent=`Kurs ${N.kurs}: noch keine Ergebnisse.`; $("n-table").innerHTML=""; return }
+  $("n-sum").textContent=`Kurs ${N.kurs} · ${N.tests.length} Test${N.tests.length===1?"":"s"} · ${N.list.length} Schüler · ${ober()?"Notenpunkte":"Noten"}`;
+  $("n-table").innerHTML=`<thead><tr><th>Nr.</th>${N.tests.map(t=>`<th>${esc(t.name)}<br><span style="font-weight:400">${new Date(t.datum).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</span></th>`).join("")}<th>Schnitt</th></tr></thead>
+    <tbody>${N.list.map(r=>`<tr><td><b>${esc(r.nr)}</b></td>${N.tests.map(t=>{ const x=r.cells[t.name]; return `<td>${x?`${cellNote(x)}<small>${x.pct} %</small>`:"–"}</td>` }).join("")}<td class="avg">${fmtAvg(r.avg)}</td></tr>`).join("")}</tbody>`;
+}
+$("btn-n-copy").onclick=()=>{
+  if(!N||!N.list.length) return;
+  const rows=[["Nr."].concat(N.tests.map(t=>t.name),["Schnitt"])]
+    .concat(N.list.map(r=>[r.nr].concat(N.tests.map(t=>r.cells[t.name]?String(r.cells[t.name].note).replace(" P.",""):""),[r.avg==null?"":fmtAvg(r.avg)])));
+  const tsv=rows.map(r=>r.join("\t")).join("\n");
+  (navigator.clipboard?navigator.clipboard.writeText(tsv):Promise.reject()).then(()=>{ $("btn-n-copy").textContent="Kopiert – in Excel einfügen"; setTimeout(()=>$("btn-n-copy").textContent="Für Excel kopieren",2500) })
+    .catch(()=>{ $("main-err").textContent="Kopieren nicht erlaubt. Markiere die Tabelle mit der Maus und kopiere sie mit Strg + C." });
+};
+$("btn-n-print").onclick=()=>{
+  if(!N||!N.list.length) return;
+  $("pages").innerHTML=`<section class="page"><div class="ph"><h4>Notenübersicht Vokabeltests</h4><span>Kurs ${esc(N.kurs)} · ${new Date().toLocaleDateString("de-DE")}</span></div>
+    <table><thead><tr><th>Nr.</th>${N.tests.map(t=>`<th>${esc(t.name)}</th>`).join("")}<th>Schnitt</th></tr></thead>
+    <tbody>${N.list.map(r=>`<tr><td>${esc(r.nr)}</td>${N.tests.map(t=>`<td class="pt">${cellNote(r.cells[t.name])||"–"}</td>`).join("")}<td class="pt">${fmtAvg(r.avg)}</td></tr>`).join("")}</tbody></table></section>`;
+  document.body.classList.add("printing"); fitPages(); window.scrollTo(0,0);
+  setTimeout(()=>{ try{ window.print() }catch(e){} },300);
+};
+
+// ---------- Live ----------
+function mmss(ms){ const s=Math.max(0,Math.ceil(ms/1000)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0") }
+function noteText(n){ return /P\./.test(n)?esc(n):"Note "+esc(n) }
+function render(){
+  fixUrl();
+  const c=D.cfg;
+  $("meta").textContent=`Kurs ${c.kurs} · ${c.test} · ${c.dauer} Min. · ${c.stufe}`;
+  $("btn-open").textContent=c.offen?"Test ist offen – schließen":"Test ist zu – öffnen";
+  $("btn-open").className="toggle "+(c.offen?"on":"off");
+  if(document.activeElement!==$("s-fokus")) $("s-fokus").value=c.fokusSek;
+  $("code-big").textContent=c.code||"–"; $("qr-code").textContent=c.code||"–";
+  $("code-hint").textContent=c.code?(c.offen?"Gilt, solange der Test offen ist. Bei jedem Öffnen gibt es einen neuen.":"Gilt für die freigegebenen Nachschreiber."):"Wird beim Öffnen des Tests erzeugt.";
+  $("btn-newcode").hidden=!c.code;
+  $("nach-info").textContent=c.nach.length?`Freigegeben zum Nachschreiben: Nr. ${c.nach.join(", ")}. Sie brauchen den Startcode ${c.code}.`:"Diese Nummern können den ausgewählten Test einmal schreiben, auch wenn er für den Kurs geschlossen ist. Sie brauchen den Startcode.";
+  if(document.activeElement!==$("nta-nr")) $("nta-nr").value=(c.nta||[]).join(", ");
+  $("nta-kurs").textContent=c.kurs?"· Kurs "+c.kurs:"";
+  renderGithub();
+  $("problem").hidden=!D.problem; $("problem").textContent=D.problem?`⚠ ${D.problem} Die Schüler können so nicht starten.`:"";
+  const L=D.list;
+  $("c-run").textContent=L.filter(x=>x.status==="läuft").length;
+  $("c-lock").textContent=L.filter(x=>x.status==="gesperrt").length;
+  $("c-done").textContent=L.filter(x=>x.status==="abgegeben").length;
+  const fl=L.filter(x=>x.status==="abgegeben").reduce((s,x)=>s+x.flags,0);
+  $("c-flag").textContent=fl;
+  if(!L.length){ $("list").innerHTML=`<p class="empty">Noch niemand hat begonnen. Öffne den Test und gib den Link oder QR-Code an die Klasse.</p>`; return }
+  $("list").innerHTML=L.map(x=>{
+    let info="";
+    if(x.status==="läuft") info=`${x.answered}/${x.total} beantwortet · noch ${mmss(x.remaining)}`;
+    if(x.status==="gesperrt") info=`seit ${mmss(D.now-x.lockedSince)} gesperrt · ${esc(x.lastLeave)}`;
+    if(x.status==="abgegeben") info=`${fmtPts(x.punkte)}/${x.total} Punkte · ${x.prozent} % · <b>${noteText(x.note)}</b>`;
+    const acts=[];
+    if(x.status==="gesperrt") acts.push(`<button class="small" data-a="unlock" data-k="${esc(x.key)}">Freischalten</button>`);
+    if(x.status!=="abgegeben") acts.push(`<button class="ghost small" data-a="end" data-k="${esc(x.key)}">${armed["end"+x.key]?"Sicher? Tippen":"Beenden"}</button>`);
+    acts.push(`<button class="ghost small" data-a="detail" data-k="${esc(x.key)}">Details</button>`);
+    if(x.status==="abgegeben") acts.push(`<button class="ghost small" data-a="print" data-k="${esc(x.key)}">Drucken</button>`);
+    acts.push(`<button class="danger small" data-a="reset" data-k="${esc(x.key)}">${armed["reset"+x.key]?"Sicher? Tippen":"Zurücksetzen"}</button>`);
+    return `<div class="st ${x.status}">
+      <div class="top"><span class="nr">Nr. ${esc(x.nr)}${x.nta?' <span class="pill p-nta" title="Nachteilsausgleich Rechtschreibung">NA</span>':""}</span><span class="pill p-${x.status}">${x.status}</span></div>
+      ${x.status==="läuft"?`<div class="prog"><i style="width:${x.answered/x.total*100}%"></i></div>`:""}
+      <div class="meta">${info}</div>
+      <div class="meta">${x.leaves?`Seite ${x.leaves}× verlassen`:"Seite nie verlassen"}${x.soft?` · Fokus ${x.soft}× kurz weg (${Math.round(x.softMs/1000)} s)`:""}${x.status==="abgegeben"&&x.flags?` · ${x.flags} zu prüfen`:""}</div>
+      <div class="acts">${acts.join("")}</div></div>`;
+  }).join("");
+  $("list").querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.k));
+}
+async function act(a,k){
+  try{
+    if(a==="unlock"){ const x=D.list.find(y=>y.key===k); if(x){ x.status="läuft"; render() } D=await call("tFreischalten",PIN,k); return render() }
+    if(a==="detail") return openDetail(k);
+    if(a==="print") return printTests(k);
+    if(a==="end"||a==="reset"){
+      const id=a+k;
+      if(!armed[id]){ armed[id]=true; render(); setTimeout(()=>{ delete armed[id]; render() },3000); return }
+      delete armed[id];
+      D=await call(a==="end"?"tBeenden":"tZuruecksetzen",PIN,k); render(); loadKorr(true);
+    }
+  }catch(e){ $("main-err").textContent=e.message||"Das hat nicht geklappt." }
+}
+
+// ---------- Korrigieren (nach Aufgabe) ----------
+async function loadKorr(silent){
+  if(decQueue.length || decBusy) return; // ungespeicherte Klicks nicht mit altem Stand überschreiben
+  try{ K=await call("tKorrektur",PIN); renderKorr(); renderFehler(); renderDruck() }
+  catch(e){ if(!silent) $("main-err").textContent=e.message }
+}
+document.querySelectorAll("#k-filter button").forEach(b=>b.onclick=()=>{
+  kf=b.dataset.f; document.querySelectorAll("#k-filter button").forEach(x=>x.classList.toggle("on",x===b)); renderKorr();
+});
+function needsCheck(A){ return !A.dec && !A.man && !A.fromNta && (A.st==="warn" || A.flag) }
+function ampel(A){ return A.st==="ok"?"d-ok":A.st==="warn"?"d-warn":"d-bad" }
+function renderKorr(){
+  if(!K) return;
+  const todo=K.groups.reduce((s,G)=>s+G.answers.filter(needsCheck).length,0);
+  $("b-korr").hidden=!todo; $("b-korr").textContent=todo;
+  if(!K.tests){ $("k-sum").textContent="Noch keine abgegebenen Tests."; $("k-groups").innerHTML=""; return }
+  const show=A=> kf==="alle" ? true : kf==="falsch" ? (A.p<1 || A.justDecided) : (needsCheck(A) || A.justDecided);
+  const vis=K.groups.map(G=>({G,ans:G.answers.filter(show)})).filter(x=>x.ans.length);
+  $("k-sum").textContent= kf==="pruef"
+    ? (todo?`${todo} Antwort${todo===1?"":"en"} zu prüfen (gelb oder rot markiert) aus ${K.tests} Tests.`:`Nichts mehr zu prüfen. ${K.tests} Tests sind fertig bewertet.`)
+    : `${vis.reduce((s,x)=>s+x.ans.length,0)} verschiedene Antworten aus ${K.tests} Tests.`;
+  $("k-groups").innerHTML=vis.map(({G,ans})=>`
+    <div class="grp">
+      ${task(G)}
+      <div class="exp">Erwartet: ${esc(G.exp.join(" / "))}</div>
+      ${ans.map(A=>`<div class="ans${A.justDecided?" done":""}">
+        <span class="dot ${ampel(A)}" title="${esc(A.why)}"></span>
+        <span class="txt">${A.norm?esc(A.text):"<i>leer</i>"}<small>${A.count}×</small></span>
+        <div class="pts">${[0,.5,1].map(p=>`<button data-g="${esc(G.gid)}" data-n="${esc(A.norm)}" data-p="${p}" class="${A.p===p?"on":""}" ${A.norm?"":"disabled"}>${half(p)}</button>`).join("")}</div>
+        <span class="why">${A.justDecided?"✓ entschieden · ":""}${A.dec?"von dir entschieden":esc(A.why)}${A.flag&&!A.dec?" · ähnelt einem anderen Wort":""}${A.man?` · bei ${A.man} Schüler${A.man>1?"n":""} einzeln geändert`:""}${A.nta?` · ${A.nta}× mit Nachteilsausgleich gewertet`:""}</span>
+      </div>`).join("")}
+    </div>`).join("") || `<p class="empty">Hier ist nichts zu tun.</p>`;
+  $("k-groups").querySelectorAll(".pts button").forEach(b=>b.onclick=()=>decide(b.dataset.g,b.dataset.n,+b.dataset.p));
+  $("k-save").textContent=decBusy||decQueue.length?"Speichert …":(decSaved?"✓ Alles gespeichert":"");
+}
+
+// ---------- Entscheidungen: sofort anzeigen, gebündelt im Hintergrund speichern ----------
+let decQueue=[], decBusy=false, decTimer=null, decSaved=false;
+function decide(gid,norm,p){
+  const G=K.groups.find(x=>x.gid===gid), A=G&&G.answers.find(x=>x.norm===norm);
+  if(!A) return;
+  const was=A.p<1;
+  Object.assign(A,{p,st:p>=1?"ok":p>0?"warn":"bad",dec:true,why:"von dir entschieden",justDecided:true});
+  if(was && p>=1) G.wrong-=A.count-(A.man||0); else if(!was && p<1) G.wrong+=A.count-(A.man||0);
+  decQueue=decQueue.filter(d=>!(d.gid===gid&&d.norm===norm)).concat([{gid,norm,p}]);
+  decSaved=false; renderKorr(); renderFehler();
+  clearTimeout(decTimer); decTimer=setTimeout(flushDecisions,700);
+}
+async function flushDecisions(){
+  clearTimeout(decTimer);
+  while(decBusy) await new Promise(r=>setTimeout(r,150));
+  if(!decQueue.length) return;
+  const batch=decQueue; decQueue=[]; decBusy=true; renderKorr();
+  try{ await call("tEntscheidenMehrere",PIN,batch); decSaved=true; $("main-err").textContent="" }
+  catch(e){ decQueue=batch.concat(decQueue); $("main-err").textContent="Speichern fehlgeschlagen – wird erneut versucht. ("+(e.message||e)+")"; decTimer=setTimeout(flushDecisions,3000) }
+  decBusy=false; renderKorr();
+  if(!decQueue.length) refresh();
+}
+window.addEventListener("beforeunload",e=>{ if(decQueue.length||decBusy){ e.preventDefault(); e.returnValue="" } });
+
+// ---------- Fehlerliste ----------
+function topFehler(){
+  return K.groups.filter(G=>G.wrong>0).map(G=>({G,r:G.wrong/G.seen})).sort((a,b)=>b.r-a.r||b.G.wrong-a.G.wrong);
+}
+function renderFehler(){
+  if(!K) return;
+  if(!K.tests){ $("f-sum").textContent="Noch keine abgegebenen Tests."; $("f-list").innerHTML=""; return }
+  const F=topFehler();
+  $("f-sum").textContent=`Aufgaben, die in Kurs ${K.cfg.kurs} am häufigsten nicht ganz richtig waren (${K.tests} Tests). Jede Vokabel kam nur bei einem Teil der Klasse dran.`;
+  $("f-list").innerHTML=F.slice(0,10).map(({G,r},i)=>{
+    const wrongs=G.answers.filter(A=>A.p<1&&A.norm).slice(0,3).map(A=>`„${esc(A.text)}“ ${A.count}×`).join(", ");
+    return `<div class="fz"><span class="rk">${i+1}</span>
+      <span class="w">${task(G)}</span>
+      <span class="q">${G.wrong}/${G.seen}</span>
+      <span class="sub">Richtig: ${esc(G.exp.join(" / "))}${wrongs?` · oft geschrieben: ${wrongs}`:""}</span>
+      <div class="bar"><i style="width:${r*100}%"></i></div></div>`;
+  }).join("") || `<p class="empty">Keine Fehler – stark!</p>`;
+}
+
+// ---------- Druck ----------
+function renderDruck(){ if(K) $("d-sum").textContent=K.tests?`${K.tests} abgegebene Tests in Kurs ${K.cfg.kurs}.`:"Noch keine abgegebenen Tests." }
+$("btn-print-all").onclick=()=>printTests(null);
+$("btn-print-fehler").onclick=printFehler;
+$("btn-do-print").onclick=()=>{ try{ window.print() }catch(e){} };
+$("btn-print-close").onclick=()=>{ document.body.classList.remove("printing"); $("pages").innerHTML="" };
+function keyText(stufe){
+  if(stufe==="EF") return "Notenschlüssel: 1 = 88–100 % · 2 = 75–87 % · 3 = 63–74 % · 4 = 50–62 % · 5 = 20–49 % · 6 = 0–19 %";
+  return /ober/i.test(stufe)
+    ? "Notenpunkte ab … %: 15: 96 · 14: 92 · 13: 88 · 12: 84 · 11: 79 · 10: 75 · 09: 71 · 08: 67 · 07: 63 · 06: 58 · 05: 54 · 04: 50 · 03: 40 · 02: 30 · 01: 20 · 00: unter 20"
+    : "Notenschlüssel: 1 = 87–100 % · 2 = 73–86 % · 3 = 59–72 % · 4 = 45–58 % · 5 = 18–44 % · 6 = 0–17 %";
+}
+/** Jede Seite höchstens eine A4-Seite hoch: zu lange Blätter werden passend verkleinert */
+function fitPages(){
+  const mm=96/25.4, maxH=297*mm-2;
+  document.querySelectorAll("#pages .page").forEach(pg=>{
+    pg.style.zoom=""; pg.style.height="";
+    const h=pg.scrollHeight;
+    if(h>maxH){ const z=Math.max(0.6,(maxH/h)*0.98); pg.style.zoom=z; }
+  });
+}
+function sym(p){ return p>=1?"✓ 1":p>0?"~ ½":"✗ 0" }
+async function printTests(key){
+  await flushDecisions();
+  $("main-err").textContent="Druckansicht wird vorbereitet …";
+  try{
+    const P=await call("tDruck",PIN,key||null);
+    if(!P.list.length){ $("main-err").textContent="Noch keine abgegebenen Tests zum Drucken."; return }
+    $("pages").innerHTML=P.list.map(t=>{
+      const d=new Date(t.datum).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+      return `<section class="page">
+        <div class="ph"><h4>Vokabeltest · ${esc(t.test)}</h4><span>Kurs ${esc(t.kurs)} · ${d}</span></div>
+        <div class="name"><span><b>Nr. ${esc(t.nr)}</b></span><span>Name: <span class="line"></span></span></div>
+        <table><thead><tr><th>#</th><th>Aufgabe</th><th>Deine Antwort</th><th>Lösung</th><th>Punkte</th></tr></thead><tbody>
+        ${t.items.map((it,i)=>`<tr><td>${i+1}</td><td>${task(it)}</td><td>${it.answer?esc(it.answer):"—"}${inSentence(it,it.answer)}</td><td>${esc(it.exp.join(" / "))}</td><td class="pt">${sym(it.p)}</td></tr>`).join("")}
+        </tbody></table>
+        <div class="sum"><span>Punkte: <b>${fmtPts(t.punkte)} / ${t.items.length}</b></span><span>Prozent: <b>${t.prozent} %</b></span><span>${/P\./.test(t.note)?"Notenpunkte":"Note"}: <b>${esc(t.note)}</b></span></div>
+        <div class="key">${keyText(P.stufe)}</div>
+        <div class="key">Bewertung: ✓ richtig (1) · ~ kleiner Fehler, z. B. Akzent oder ein Buchstabe (½) · ✗ falsch (0)</div>
+        <div class="sig"><span>Datum: <span class="line" style="min-width:120px"></span></span><span>Kenntnisnahme Erziehungsberechtigte: <span class="line"></span></span></div>
+      </section>`;
+    }).join("");
+    $("main-err").textContent="";
+    document.body.classList.add("printing"); fitPages(); window.scrollTo(0,0);
+    setTimeout(()=>{ try{ window.print() }catch(e){} },300);
+  }catch(e){ $("main-err").textContent=e.message }
+}
+async function printFehler(){
+  await flushDecisions();
+  if(!K||!K.tests) return;
+  const F=topFehler().slice(0,10);
+  $("pages").innerHTML=`<section class="page">
+    <div class="ph"><h4>Häufige Fehler · ${esc(K.cfg.test)}</h4><span>Kurs ${esc(K.cfg.kurs)} · ${new Date().toLocaleDateString("de-DE")}</span></div>
+    <table><thead><tr><th>#</th><th>Aufgabe</th><th>Richtig</th><th>falsch</th></tr></thead><tbody>
+    ${F.map(({G},i)=>`<tr><td>${i+1}</td><td>${task(G)}</td><td>${esc(G.exp.join(" / "))}</td><td class="pt">${G.wrong} von ${G.seen}</td></tr>`).join("")}
+    </tbody></table></section>`;
+  document.body.classList.add("printing"); fitPages(); window.scrollTo(0,0);
+  setTimeout(()=>{ try{ window.print() }catch(e){} },300);
+}
+
+// ---------- Tests verwalten ----------
+let TL=null, ED=null, edDirty=false, renaming=null;
+async function loadTests(){
+  try{ TL=await call("tTests",PIN); renderTests() }catch(e){ $("main-err").textContent=e.message }
+}
+function renderTests(){
+  if(!TL) return;
+  $("tl-list").innerHTML=TL.list.length?TL.list.map(t=>{
+    const on=t.name===TL.aktiv, n=t.units;
+    return `<div class="tc ${on?"on":""}">
+      <span class="nm">${esc(t.name)}${on?' <span class="pill p-abgegeben">ausgewählt</span>':""}</span>
+      <span class="meta">${t.words} Vokabeln · ${t.sents} Sätze${n<30?` · <span class="dirty">${n<10?"zu wenige für einen Test":"mehr Einträge wären besser"}</span>`:""}</span>
+      <span class="meta">${t.versuche?`${t.versuche}× geschrieben${t.offen?`, ${t.offen} gerade offen`:""}`:"noch nicht geschrieben"}</span>
+      ${renaming===t.name?`<div class="rn"><input id="rn-input" value="${esc(t.name)}" autocomplete="off"><button class="small" data-a="rn-ok" data-t="${esc(t.name)}">Umbenennen</button><button class="ghost small" data-a="rn-x">Abbrechen</button></div>`:""}
+      <div class="acts">
+        <button class="small" data-a="edit" data-t="${esc(t.name)}">Ansehen &amp; bearbeiten</button>
+        ${renaming===t.name?"":`<button class="ghost small" data-a="rn" data-t="${esc(t.name)}">Umbenennen</button>`}
+        ${on?"":`<button class="ghost small" data-a="use" data-t="${esc(t.name)}">Auswählen</button>`}
+        <button class="danger small" data-a="del" data-t="${esc(t.name)}">${armed["del"+t.name]?"Sicher? Tippen":"Löschen"}</button>
+      </div></div>`;
+  }).join(""):`<p class="empty">Noch keine Tests. Lege einen an oder schick mir die Vokabelseiten.</p>`;
+  $("tl-list").querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>testAct(b.dataset.a,b.dataset.t));
+  const ri=$("rn-input"); if(ri){ ri.focus(); ri.select(); ri.onkeydown=e=>{ if(e.key==="Enter") testAct("rn-ok",renaming); if(e.key==="Escape") testAct("rn-x") } }
+}
+async function testAct(a,t){
+  $("main-err").textContent="";
+  try{
+    if(a==="edit"){ ED=await call("tTestLaden",PIN,t); ED.orig=t; ED.neu=false; openEditor(); return }
+    if(a==="rn"){ renaming=t; renderTests(); return }
+    if(a==="rn-x"){ renaming=null; renderTests(); return }
+    if(a==="rn-ok"){ const n=$("rn-input").value.trim(); await call("tTestUmbenennen",PIN,t,n); renaming=null; await afterTestChange(); return }
+    if(a==="use"){ TL.aktiv=t; renderTests(); D=await call("tEinstellungen",PIN,{test:t}); render(); fillSettings(); loadTests(); loadKorr(true); return }
+    if(a==="del"){
+      const id="del"+t;
+      if(!armed[id]){ armed[id]=true; renderTests(); setTimeout(()=>{ delete armed[id]; renderTests() },3000); return }
+      delete armed[id]; await call("tTestLoeschen",PIN,t); await afterTestChange(); return;
+    }
+  }catch(e){ $("main-err").textContent=e.message; renderTests() }
+}
+async function afterTestChange(){ await Promise.all([loadTests(), refresh()]); fillSettings(); loadKorr(true) }
+
+$("btn-new-test").onclick=()=>{
+  const n=$("new-test").value.trim();
+  if(!n){ $("main-err").textContent="Bitte einen Namen für den neuen Test eingeben."; return }
+  if(TL && TL.list.some(t=>t.name===n)){ $("main-err").textContent=`Einen Test „${n}“ gibt es schon.`; return }
+  ED={name:n,orig:null,neu:true,words:[],sents:[]};
+  for(let i=0;i<5;i++) ED.words.push({en:"",de:"",noDeEn:false});
+  ED.sents.push({s:"",h:"",a:""});
+  $("new-test").value=""; openEditor(); edDirty=true; markDirty();
+};
+
+function openEditor(){
+  edDirty=false; $("tl-view").hidden=true; $("ed-view").hidden=false;
+  $("ed-name").value=ED.name; $("ed-err").textContent="";
+  renderEditor(); window.scrollTo(0,0);
+}
+function closeEditor(){ ED=null; edDirty=false; $("ed-view").hidden=true; $("tl-view").hidden=false; loadTests() }
+function markDirty(){
+  edDirty=true;
+  $("ed-info").innerHTML=`<span class="dirty">Ungespeicherte Änderungen.</span> ${infoText()}`;
+}
+function infoText(){
+  const w=ED.words.filter(x=>x.en.trim()||x.de.trim()).length, s=ED.sents.filter(x=>x.s.trim()||x.a.trim()).length;
+  $("ed-wc").textContent=w; $("ed-sc").textContent=s;
+  return `${w} Vokabeln, ${s} Sätze. Pro Schüler werden 10 Vokabeln zufällig gezogen. Hat eine Vokabel einen Beispielsatz, wird sie im Satz abgefragt. Antworten auf Deutsch und in der Fremdsprache sind gleich verteilt.${ED.neu?"":" Änderungen gelten für neue Tests, bereits geschriebene bleiben, wie sie sind."}`;
+}
+function renderEditor(){
+  $("ed-w").innerHTML=ED.words.map((w,i)=>`<tr data-i="${i}">
+    <td>${i+1}</td>
+    <td><input type="text" data-k="w" data-i="${i}" data-f="en" value="${esc(w.en)}" autocomplete="off" spellcheck="false"></td>
+    <td><input type="text" data-k="w" data-i="${i}" data-f="de" value="${esc(w.de)}" autocomplete="off" spellcheck="false"></td>
+    <td class="c"><input type="checkbox" data-k="w" data-i="${i}" data-f="noDeEn" ${w.noDeEn?"checked":""} aria-label="nur Fremdsprache nach Deutsch"></td>
+    <td class="x"><button data-del="w" data-i="${i}" aria-label="Zeile löschen">✕</button></td></tr>`).join("");
+  $("ed-s").innerHTML=ED.sents.map((s,i)=>`<tr data-i="${i}">
+    <td>${i+1}</td>
+    <td><input type="text" data-k="s" data-i="${i}" data-f="s" value="${esc(s.s)}" autocomplete="off" spellcheck="false"></td>
+    <td><input type="text" data-k="s" data-i="${i}" data-f="h" value="${esc(s.h)}" autocomplete="off" spellcheck="false"></td>
+    <td><input type="text" data-k="s" data-i="${i}" data-f="a" value="${esc(s.a)}" autocomplete="off" spellcheck="false"></td>
+    <td class="x"><button data-del="s" data-i="${i}" aria-label="Zeile löschen">✕</button></td></tr>`).join("");
+  document.querySelectorAll("#ed-view input[data-k]").forEach(inp=>{
+    const ev=inp.type==="checkbox"?"change":"input";
+    inp.addEventListener(ev,()=>{
+      const arr=inp.dataset.k==="w"?ED.words:ED.sents, row=arr[+inp.dataset.i];
+      row[inp.dataset.f]=inp.type==="checkbox"?inp.checked:inp.value; markDirty();
+    });
+  });
+  document.querySelectorAll("#ed-view button[data-del]").forEach(b=>b.onclick=()=>{
+    (b.dataset.del==="w"?ED.words:ED.sents).splice(+b.dataset.i,1); renderEditor(); markDirty();
+  });
+  $("ed-info").innerHTML=(edDirty?`<span class="dirty">Ungespeicherte Änderungen.</span> `:"")+infoText();
+}
+$("btn-add-w").onclick=()=>{ ED.words.push({en:"",de:"",noDeEn:false}); renderEditor(); markDirty(); const l=$("ed-w").querySelector("tr:last-child input"); if(l) l.focus() };
+$("btn-add-s").onclick=()=>{ ED.sents.push({s:"",h:"",a:""}); renderEditor(); markDirty(); const l=$("ed-s").querySelector("tr:last-child input"); if(l) l.focus() };
+$("ed-name").addEventListener("input",markDirty);
+$("btn-ed-cancel").onclick=()=>{
+  if(edDirty && !armed.edx){ armed.edx=true; $("btn-ed-cancel").textContent="Verwerfen? Tippen"; setTimeout(()=>{ delete armed.edx; $("btn-ed-cancel").textContent="Zurück" },3000); return }
+  delete armed.edx; $("btn-ed-cancel").textContent="Zurück"; closeEditor();
+};
+async function saveEditor(){
+  $("ed-err").textContent=""; $("btn-ed-save").disabled=$("btn-ed-save2").disabled=true;
+  try{
+    const name=$("ed-name").value.trim();
+    if(!ED.neu && name!==ED.orig){ await call("tTestUmbenennen",PIN,ED.orig,name); ED.orig=name }
+    const r=await call("tTestSpeichern",PIN,ED.neu?name:ED.orig,{words:ED.words,sents:ED.sents},ED.neu);
+    edDirty=false;
+    ED=Object.assign(r.test,{orig:r.name,neu:false});
+    renderEditor(); $("ed-info").innerHTML=`<b style="color:var(--ok)">Gespeichert.</b> ${infoText()}`;
+    refresh().then(fillSettings);
+  }catch(e){ $("ed-err").textContent=e.message }
+  $("btn-ed-save").disabled=$("btn-ed-save2").disabled=false;
+}
+$("btn-ed-save").onclick=saveEditor;
+$("btn-ed-save2").onclick=saveEditor;
+
+// ---------- Details (einzelner Schüler) ----------
+async function openDetail(k){
+  detailKey=k; $("ov-detail").hidden=false; $("detail").innerHTML="<p>lädt …</p>";
+  try{ renderDetail(await call("tDetails",PIN,k)) }catch(e){ $("detail").innerHTML=`<p class="err">${esc(e.message)}</p><button class="ghost" onclick="closeDetail()">Schließen</button>` }
+}
+function closeDetail(){ $("ov-detail").hidden=true; detailKey=null; refresh(); loadKorr(true) }
+$("ov-detail").addEventListener("click",e=>{ if(e.target.id==="ov-detail") closeDetail() });
+function renderDetail(d){
+  const fin=d.status==="abgegeben";
+  const head=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Nr. ${esc(d.nr)} · ${fin?`${fmtPts(d.punkte)} Punkte · ${d.prozent} % · ${noteText(d.note)}`:"noch nicht abgegeben (Vorschau)"}</h2><button class="ghost small" onclick="closeDetail()">Schließen</button></div>`;
+  const log=`<ul class="log">${d.events.map(e=>`<li>${new Date(e.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",second:"2-digit"})} – ${esc(e.text)}</li>`).join("")}</ul>`;
+  const items=d.items.map((it,i)=>{ const g=it.g||{p:0,st:"bad",why:"–"}, pc=g.st==="ok"?"p-ok":g.st==="warn"?"p-warn":"p-bad";
+    return `<div class="item s-${g.st}"><div class="q">${task(it,i+1)}</div><span class="pill ${pc}">${esc(g.why)}</span>
+      <div class="a"><b>${it.answer?esc(it.answer):"<i>leer</i>"}</b>${inSentence(it,it.answer)}</div><div class="exp">Erwartet: ${esc(it.exp.join(" / "))}</div>
+      ${fin?`<div class="pts">${[0,.5,1].map(p=>`<button data-i="${i}" data-p="${p}" class="${g.p===p?"on":""}">${half(p)}</button>`).join("")}<span class="meta">nur für diesen Schüler</span></div>`:""}</div>` }).join("");
+  $("detail").innerHTML=head+log+`<div class="items">${items}</div>`;
+  $("detail").querySelectorAll(".pts button").forEach(b=>b.onclick=async()=>{
+    try{ renderDetail(await call("tBewerten",PIN,detailKey,+b.dataset.i,+b.dataset.p)) }catch(e){ $("main-err").textContent=e.message }
+  });
+}
+</script>
+</body>
+</html>
