@@ -163,10 +163,10 @@ ul.rules{margin:0;padding-left:20px;color:var(--muted)}
   <em id="fokus-n">3</em>
 </button>
 
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>
 /* Bewusst einfach gehaltenes JavaScript (ES2017, ohne ?? und ?.), damit es auch auf älteren iPads läuft. */
-var API = /^https?:\/\//.test(window.VT_API||"") ? window.VT_API : "__VT_API__"; // Adresse des Apps Script: aus config.js (GitHub) – bei Google nicht nötig
+var API = /^https?:\/\//.test(window.VT_API||"") ? window.VT_API : "https://script.google.com/macros/s/AKfycbzNK_0VL1xye5hZIC0GCRvpF7Zkrc8SZg9ET9wZdgGZvW75eYJ8wAWPzzJ54kMwxVeJ/exec"; // Adresse des Apps Script: aus config.js (GitHub) – bei Google nicht nötig
 function $(id){ return document.getElementById(id) }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c] }) }
 function pad2(n){ n=String(n); return n.length<2?"0"+n:n }

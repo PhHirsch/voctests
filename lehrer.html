@@ -386,7 +386,7 @@ button.busy::after{content:"";position:absolute;left:50%;top:50%;width:1em;heigh
   <div id="pages"></div>
 </div>
 
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>
 const $=id=>document.getElementById(id);
 let inflight=0, lastBtn=null;
@@ -394,7 +394,7 @@ document.addEventListener("pointerdown",e=>{ const b=e.target.closest("button");
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ const b=document.activeElement; lastBtn=b&&b.tagName==="BUTTON"?b:null } },true);
 // Läuft die Seite bei Google, direkt über google.script.run – sonst (GitHub Pages) über die Schnittstelle in config.js
 const ON_GOOGLE=!!(window.google&&google.script&&google.script.run);
-const API=/^https?:\/\//.test(window.VT_API||"")?window.VT_API:"";
+const API=/^https?:\/\//.test(window.VT_API||"")?window.VT_API:"https://script.google.com/macros/s/AKfycbzNK_0VL1xye5hZIC0GCRvpF7Zkrc8SZg9ET9wZdgGZvW75eYJ8wAWPzzJ54kMwxVeJ/exec";
 function rawCall(fn,args){
   if(ON_GOOGLE) return new Promise((res,rej)=>{ const r=google.script.run.withSuccessHandler(res).withFailureHandler(rej); r[fn](...args) });
   if(!API) return Promise.reject(new Error("Die Server-Adresse fehlt (config.js)."));
